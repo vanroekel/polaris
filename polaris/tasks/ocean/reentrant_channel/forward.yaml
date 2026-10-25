@@ -1,0 +1,55 @@
+mpas-ocean:
+  time_management:
+    config_stop_time: none
+    config_run_duration: {{ run_duration }}
+  time_integration:
+    config_time_integrator: split_explicit_ab2
+    config_dt: {{ dt }}
+  split_explicit_ts:
+    config_btr_dt: {{ btr_dt }}
+  io:
+    config_write_output_on_startup: true
+  lateral_walls:
+    config_wall_slip_factor: {{ wall_slip_factor }}
+  hmix_del2:
+    config_use_mom_del2: {{ use_del2 }}
+    config_mom_del2: {{ nu2 }}
+  hmix_del4:
+    config_use_mom_del4: {{ use_del4 }}
+    config_mom_del4: {{ nu4 }}
+  bottom_drag:
+    # explicit drag: the implicit drag is applied in the vertical mixing
+    # solve, which single_layer.yaml disables
+    config_bottom_drag_mode: explicit
+    config_explicit_bottom_drag_coeff: {{ bottom_drag }}
+  forcing:
+    config_use_bulk_wind_stress: true
+  cvmix:
+    config_use_cvmix_kpp: false
+  debug:
+    config_disable_tr_nonlocalflux: true
+  streams:
+    restart:
+      output_interval: 0030_00:00:00
+    forcing:
+      filename_template: forcing.nc
+      input_interval: initial_only
+      type: input
+      contents:
+      - windStressZonal
+      - windStressMeridional
+    output:
+      type: output
+      filename_template: output.nc
+      output_interval: {{ output_interval }}
+      clobber_mode: truncate
+      contents:
+      - xtime
+      - daysSinceStartOfSim
+      - normalVelocity
+      - velocityZonal
+      - velocityMeridional
+      - layerThickness
+      - ssh
+      - kineticEnergyCell
+      - relativeVorticity

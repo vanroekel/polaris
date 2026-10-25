@@ -4,6 +4,7 @@ from polaris.tasks.ocean.barotropic_channel import add_barotropic_channel_tasks
 from polaris.tasks.ocean.barotropic_gyre import add_barotropic_gyre_tasks
 from polaris.tasks.ocean.cosine_bell import add_cosine_bell_tasks
 from polaris.tasks.ocean.customizable_viz import add_customizable_viz_tasks
+from polaris.tasks.ocean.dino import add_dino_tasks as add_dino_tasks
 from polaris.tasks.ocean.external_gravity_wave import (
     add_external_gravity_wave_tasks as add_external_gravity_wave_tasks,
 )
@@ -22,6 +23,9 @@ from polaris.tasks.ocean.manufactured_solution import (
 from polaris.tasks.ocean.merry_go_round import add_merry_go_round_tasks
 from polaris.tasks.ocean.overflow import add_overflow_tasks
 from polaris.tasks.ocean.realistic_global import add_realistic_global_tasks
+from polaris.tasks.ocean.reentrant_channel import (
+    add_reentrant_channel_tasks as add_reentrant_channel_tasks,
+)
 from polaris.tasks.ocean.seamount import add_seamount_tasks
 from polaris.tasks.ocean.single_column import add_single_column_tasks
 from polaris.tasks.ocean.sphere_transport import add_sphere_transport_tasks
@@ -39,6 +43,7 @@ def add_ocean_tasks(component):
     # planar tasks
     add_baroclinic_channel_tasks(component=component)
     add_barotropic_channel_tasks(component=component)
+    add_reentrant_channel_tasks(component=component)
     add_barotropic_gyre_tasks(component=component)
     add_horiz_press_grad_tasks(component=component)
     add_ice_shelf_2d_tasks(component=component)
@@ -59,6 +64,7 @@ def add_ocean_tasks(component):
     # spherical tasks
     add_customizable_viz_tasks(component=component)
     add_cosine_bell_tasks(component=component)
+    add_dino_tasks(component=component)
     add_external_gravity_wave_tasks(component=component)
     add_feature_mask_tasks(component=component)
     add_geostrophic_tasks(component=component)

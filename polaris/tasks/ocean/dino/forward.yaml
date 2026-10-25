@@ -1,0 +1,96 @@
+mpas-ocean:
+  time_management:
+    config_stop_time: none
+    config_run_duration: {{ run_duration }}
+  time_integration:
+    config_time_integrator: split_explicit_ab2
+    config_dt: {{ dt }}
+  split_explicit_ts:
+    config_btr_dt: {{ btr_dt }}
+  io:
+    config_write_output_on_startup: true
+  eos:
+    config_eos_type: jm
+  advection:
+    config_horiz_tracer_adv_order: 3
+  lateral_walls:
+    config_wall_slip_factor: {{ wall_slip_factor }}
+  hmix_del2:
+    config_use_mom_del2: {{ use_del2 }}
+    config_mom_del2: {{ nu2 }}
+  hmix_del4:
+    config_use_mom_del4: {{ use_del4 }}
+    config_mom_del4: {{ nu4 }}
+  GM_eddy_parameterization:
+    config_use_GM: {{ use_gm }}
+    config_GM_closure: constant
+    config_GM_constant_kappa: {{ kappa_gm }}
+  Redi_isopycnal_mixing:
+    config_use_Redi: {{ use_redi }}
+    config_Redi_closure: constant
+    config_Redi_constant_kappa: {{ kappa_redi }}
+  cvmix:
+    config_use_cvmix_kpp: true
+    config_use_cvmix_convection: true
+    config_use_cvmix_shear: true
+  bottom_drag:
+    config_bottom_drag_mode: implicit
+    config_implicit_bottom_drag_type: constant
+    config_implicit_constant_bottom_drag_coeff: {{ bottom_drag }}
+  forcing:
+    config_use_bulk_wind_stress: true
+    # the thickness fluxes are zero; this turns on the sensible heat flux
+    # that balances the penetrating shortwave
+    config_use_bulk_thickness_flux: true
+  tracer_forcing_activeTracers:
+    config_use_activeTracers_surface_bulk_forcing: true
+    config_use_activeTracers_surface_restoring: true
+  shortwaveRadiation:
+    config_sw_absorption_type: jerlov
+    config_jerlov_water_type: 1
+  AM_globalStats:
+    config_AM_globalStats_enable: true
+    config_AM_globalStats_compute_interval: output_interval
+    config_AM_globalStats_compute_on_startup: true
+    config_AM_globalStats_write_on_startup: true
+    config_AM_globalStats_text_file: false
+  streams:
+    restart:
+      output_interval: {{ restart_interval }}
+    forcing:
+      filename_template: forcing.nc
+      input_interval: initial_only
+      type: input
+      contents:
+      - windStressZonal
+      - windStressMeridional
+      - activeTracersSurfaceRestoringValue
+      - activeTracersPistonVelocity
+      - shortWaveHeatFlux
+      - sensibleHeatFlux
+    output:
+      type: output
+      filename_template: output.nc
+      output_interval: {{ output_interval }}
+      clobber_mode: truncate
+      contents:
+      - xtime
+      - daysSinceStartOfSim
+      - normalVelocity
+      - layerThickness
+      - ssh
+      - kineticEnergyCell
+      - activeTracers
+    globalStatsOutput:
+      type: output
+      filename_template: global_stats.nc
+      output_interval: {{ output_interval }}
+      clobber_mode: truncate
+      packages: globalStatsAMPKG
+      contents:
+      - xtime
+      - daysSinceStartOfSim
+      - CFLNumberGlobal
+      - minGlobalStats
+      - maxGlobalStats
+      - avgGlobalStats
