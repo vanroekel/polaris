@@ -1,0 +1,45 @@
+spack:
+  specs:
+{% for spec in specs %}
+  - "{{ spec }}"
+{% endfor %}
+  concretizer:
+    unify: true
+  toolchains:
+    chicoma_gnugpu:
+    - spec: "%c=gcc@12.3.0"
+      when: "%c"
+    - spec: "%cxx=gcc@12.3.0"
+      when: "%cxx"
+    - spec: "%fortran=gcc@12.3.0"
+      when: "%fortran"
+  packages:
+    all:
+      require: ["%chicoma_gnugpu"]
+      providers:
+        mpi: [cray-mpich]
+    mpi:
+      buildable: false
+    cray-mpich:
+      externals:
+      - spec: cray-mpich@8.1.28
+        prefix: /cpe/23.12/mpich/8.1.28/ofi/gnu/12.3
+        modules:
+        - cray-mpich/8.1.28
+      buildable: false
+    gcc:
+      externals:
+      - spec: gcc@12.3.0 languages='c,c++,fortran'
+        prefix: /usr/projects/hpcsoft/tce/23.12/cos3-x86_64-cc80/compilers/gcc/12.3.0
+        modules:
+        - PrgEnv-gnu/8.5.0
+        - gcc/12.3.0
+        extra_attributes:
+          compilers:
+            c: /usr/projects/hpcsoft/tce/23.12/cos3-x86_64-cc80/compilers/gcc/12.3.0/bin/gcc
+            cxx: /usr/projects/hpcsoft/tce/23.12/cos3-x86_64-cc80/compilers/gcc/12.3.0/bin/g++
+            fortran: /usr/projects/hpcsoft/tce/23.12/cos3-x86_64-cc80/compilers/gcc/12.3.0/bin/gfortran
+          environment:
+            prepend_path:
+              LD_LIBRARY_PATH: "/opt/cray/libfabric/2.3.1/lib64:/cpe/23.12/pmi/6.1.13/lib"
+      buildable: false
