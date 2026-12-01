@@ -31,6 +31,7 @@ docs/_build/
 .pixi-cache/
 pixi.lock
 pixi-env/
+pixi-env-gpu/
 
 # vs code
 .vscode/
