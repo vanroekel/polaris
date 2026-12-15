@@ -12,8 +12,14 @@ from polaris.ocean.model import OceanIOStep
 from polaris.ocean.vertical import init_vertical_coord
 from polaris.ocean.vertical.grid_1d import generate_1d_grid
 
-# Base meshes from the compass/MPAS-Ocean mesh database, by resolution (km).
-# These are regional meshes on the sphere covering the SOMA basin.
+# Base meshes from the MPAS-Ocean mesh database, by resolution (km).  These
+# are regional meshes on the sphere covering the SOMA basin.  They are
+# downloaded from the MPAS-Ocean database into the local Polaris ``soma``
+# database, unless they are already there.
+MESH_DATABASE_URL = (
+    'https://web.lcrc.anl.gov/public/e3sm/mpas_standalonedata/mpas-ocean/'
+    'mesh_database'
+)
 MESH_FILENAMES = {
     32: 'SOMA_32km_grid.161202.nc',
     16: 'SOMA_16km_grid.161202.nc',
@@ -56,6 +62,7 @@ class Init(OceanIOStep):
             filename='base_mesh.nc',
             target=MESH_FILENAMES[resolution],
             database='soma',
+            url=f'{MESH_DATABASE_URL}/{MESH_FILENAMES[resolution]}',
         )
 
     def setup(self):
