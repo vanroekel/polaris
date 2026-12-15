@@ -27,6 +27,7 @@ from polaris.tasks.ocean.overflow import add_overflow_tasks
 from polaris.tasks.ocean.realistic_global import add_realistic_global_tasks
 from polaris.tasks.ocean.seamount import add_seamount_tasks
 from polaris.tasks.ocean.single_column import add_single_column_tasks
+from polaris.tasks.ocean.soma import add_soma_tasks
 from polaris.tasks.ocean.sphere_transport import add_sphere_transport_tasks
 
 
@@ -56,6 +57,7 @@ def add_ocean_tasks(component):
 
     # single column tasks
     add_single_column_tasks(component=component)
+    add_soma_tasks(component=component)
 
     # analysis of a completed simulation, which runs no model
     add_analysis_tasks(component=component)

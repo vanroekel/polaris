@@ -1,0 +1,100 @@
+# Forward-run settings for SOMA, from compass's namelist.forward and the
+# MPAS-Ocean defaults it relied on: biharmonic momentum mixing only (no del2
+# and no horizontal tracer diffusion), KPP with convective and shear mixing,
+# implicit bottom drag and steady wind stress.
+ocean:
+  time_integration:
+    config_dt: {{ dt }}
+  split_explicit_ts:
+    config_btr_dt: {{ btr_dt }}
+  forcing:
+    config_use_bulk_wind_stress: true
+  hmix_del2:
+    config_use_mom_del2: false
+    config_use_tracer_del2: false
+  hmix_del4:
+    config_use_mom_del4: true
+    config_mom_del4: {{ mom_del4 }}
+    config_mom_del4_div_factor: {{ mom_del4_div_factor }}
+    config_use_tracer_del4: false
+  cvmix:
+    config_cvmix_background_diffusion: {{ background_diffusivity }}
+    config_cvmix_background_viscosity: {{ background_viscosity }}
+
+Omega:
+  TimeIntegration:
+    TimeStepper: SplitExplicitRK2
+    StartTime: 0001-01-01_00:00:00
+    StopType: AfterDuration
+    StopCriterion: {{ duration }}
+  State:
+    Validation:
+      AbortOnNan: true
+  Tendencies:
+    # Required for the flux used by KPP's nonlocal transport; the surface
+    # heat and freshwater fluxes in the forcing file are all zero.
+    SfcTracerForcingTendencyEnable: true
+    SfcThicknessForcingTendencyEnable: false
+    SurfaceTracerRestoringEnable: false
+    KPPNonLocalTracerFluxTendencyEnable: true
+    KPPNonLocalTracerDiagnosticsEnable: false
+    FrazilTendencyEnable: false
+    BottomDragTendency:
+      Enable: true
+      Mode: Implicit
+      Type: Constant
+      BottomDragCoeff: {{ bottom_drag_coefficient }}
+  VertMix:
+    # The Convective and Shear defaults (diffusivity 1 m2 s-1 triggered by
+    # unstable stratification; LMD94 shear mixing with nu0 = 0.005,
+    # Ri0 = 0.7, exponent 3) match MPAS-Ocean's KPP-based CVMix settings.
+    Convective:
+      Enable: true
+    Shear:
+      Enable: true
+    KPP:
+      Enable: true
+      UseLangmuirTurbulence: false
+  IOStreams:
+    Forcing:
+      Filename: {{ forcing_filename }}
+      Freq: 1
+      FreqUnits: OnStartup
+      Contents: [Forcing]
+    History:
+      Filename: output.nc
+      Freq: {{ output_seconds }}
+      FreqUnits: Seconds
+      IfExists: append
+      FileFreq: {{ duration_seconds }}
+      FileFreqUnits: Seconds
+      Contents:
+      - State
+      - Tracers
+      - SshCell
+      - GeomZMid
+      - GeomZInterface
+      - KineticEnergyCell
+      - RelVortVertex
+      - KPPMix
+      - VertMix
+    RestartRead:
+      UsePointerFile: true
+      PointerFilename: ocn.pointer
+      Mode: read
+      Precision: double
+      Freq: 1
+      FreqUnits: OnStartup
+      UseStartEnd: false
+      Contents: [Restart]
+    RestartWrite:
+      UsePointerFile: true
+      PointerFilename: ocn.pointer
+      Filename: restart.nc
+      Mode: write
+      Precision: double
+      Freq: {{ restart_seconds }}
+      FreqUnits: Seconds
+      IfExists: replace
+      UseStartEnd: false
+      Contents: [Restart]

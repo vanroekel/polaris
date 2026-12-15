@@ -1,0 +1,17 @@
+# Surface temperature restoring for the SOMA surface_restoring tasks, added
+# on top of forward.yaml. The restoring target, TracersMonthlySurfClimoCell,
+# is written to the initial state by the init step.
+Omega:
+  Tendencies:
+    SurfaceTracerRestoringEnable: true
+  SurfaceRestoring:
+    # compass restored temperature only (salinity piston velocity of zero)
+    TracersToRestore: [Temperature]
+    PistonVelocity: {{ piston_velocity }}
+  IOStreams:
+    InitialState:
+      Contents:
+      - State
+      - Base
+      - Tracers
+      - TracersMonthlySurfClimoCell

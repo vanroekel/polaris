@@ -67,9 +67,18 @@ def generate_1d_grid(config):
         # without a bottom depth, the whole grid is used
         if config.has_option('vertical_grid', 'bottom_depth'):
             bottom_depth = section.getfloat('bottom_depth')
-            nearest_index = np.abs(interfaces - bottom_depth).argmin()
-            interfaces = interfaces[: nearest_index + 1]
-            interfaces[-1] = bottom_depth
+            rescale = config.has_option(
+                'vertical_grid', 'rescale_to_bottom_depth'
+            ) and section.getboolean('rescale_to_bottom_depth')
+            if rescale:
+                # stretch all levels over the bottom depth, as MPAS-Ocean's
+                # init mode does
+                interfaces = (bottom_depth / interfaces[-1]) * interfaces
+            else:
+                # keep the levels above the bottom depth
+                nearest_index = np.abs(interfaces - bottom_depth).argmin()
+                interfaces = interfaces[: nearest_index + 1]
+                interfaces[-1] = bottom_depth
     else:
         raise ValueError(f'Unexpected grid type: {grid_type}')
 
