@@ -29,10 +29,32 @@ class Forward(OceanModelStep):
 
     surface_restoring : bool
         Whether surface temperature restoring is on
+
+    comparison : str or None
+        The config section (``soma_jax_compare`` or ``soma_adjoint_fd``)
+        with the run length, history interval, KPP switch and
+        pressure-gradient scheme of a comparison run, or ``None`` for the
+        standard SOMA settings
+
+    forcing_step : polaris.Step or None
+        A step providing the forcing file in place of the init step
+
+    forcing_source : str or None
+        The name of the forcing file in ``forcing_step``
     """
 
     def __init__(
-        self, component, init, resolution, indir, long, surface_restoring
+        self,
+        component,
+        init,
+        resolution,
+        indir,
+        long,
+        surface_restoring,
+        name='forward',
+        comparison=None,
+        forcing_step=None,
+        forcing_source=None,
     ):
         """
         Create the step
@@ -56,10 +78,28 @@ class Forward(OceanModelStep):
 
         surface_restoring : bool
             Whether surface temperature restoring is on
+
+        name : str, optional
+            The name of the step
+
+        comparison : str, optional
+            The config section with the settings of a comparison run
+
+        forcing_step : polaris.Step, optional
+            A step providing the forcing file in place of the init step
+
+        forcing_source : str, optional
+            The name of the forcing file in ``forcing_step``
         """
+        if comparison is not None and long:
+            raise ValueError('Comparison runs cannot also be long runs')
+        if (forcing_step is None) != (forcing_source is None):
+            raise ValueError(
+                'forcing_step and forcing_source must be given together'
+            )
         super().__init__(
             component=component,
-            name='forward',
+            name=name,
             indir=indir,
             openmp_threads=1,
             graph_target=f'{init.path}/graph.info',
@@ -69,6 +109,9 @@ class Forward(OceanModelStep):
         self.resolution = resolution
         self.long = long
         self.surface_restoring = surface_restoring
+        self.comparison = comparison
+        self.forcing_step = forcing_step
+        self.forcing_source = forcing_source
         self.add_output_file(
             'output.nc', validate_vars=['temperature', 'layerThickness']
         )
@@ -84,9 +127,13 @@ class Forward(OceanModelStep):
         self.add_init_input_file(
             work_dir_target=f'{init.path}/{self.get_init_filename()}'
         )
+        if self.forcing_step is None:
+            forcing_target = f'{init.path}/{self.get_forcing_filename()}'
+        else:
+            forcing_target = f'{self.forcing_step.path}/{self.forcing_source}'
         self.add_input_file(
             filename=self.get_forcing_filename(),
-            work_dir_target=f'{init.path}/{self.get_forcing_filename()}',
+            work_dir_target=forcing_target,
         )
         super().setup()
 
@@ -117,6 +164,16 @@ class Forward(OceanModelStep):
             restart_interval = 86400.0 * long_section.getfloat(
                 'restart_interval'
             )
+        elif self.comparison is not None:
+            comparison = config[self.comparison]
+            duration = dt * comparison.getint('num_time_steps')
+            output_interval = dt * comparison.getint(
+                'output_interval_steps', fallback=0
+            )
+            if output_interval == 0.0:
+                # only the final state
+                output_interval = duration
+            restart_interval = duration
         else:
             duration = params['short_duration']
             # one history record and one restart at the end of the run
@@ -167,6 +224,17 @@ class Forward(OceanModelStep):
                     'piston_velocity': (
                         f'{section.getfloat("restoring_piston_velocity"):g}'
                     ),
+                },
+            )
+        if self.comparison is not None:
+            comparison = config[self.comparison]
+            kpp = 'true' if comparison.getboolean('kpp') else 'false'
+            self.add_yaml_file(
+                'polaris.tasks.ocean.soma',
+                'comparison.yaml',
+                template_replacements={
+                    'kpp': kpp,
+                    'pressure_grad_type': comparison.get('pressure_grad_type'),
                 },
             )
 

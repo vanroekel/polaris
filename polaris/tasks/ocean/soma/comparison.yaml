@@ -1,0 +1,16 @@
+# Overrides of forward.yaml for the jax_compare and adjoint_fd tasks
+Omega:
+  PressureGrad:
+    PressureGradType: {{ pressure_grad_type }}
+  Tendencies:
+    KPPNonLocalTracerFluxTendencyEnable: {{ kpp }}
+  VertMix:
+    KPP:
+      Enable: {{ kpp }}
+  IOStreams:
+    History:
+      Precision: double
+      Contents:
+      - State
+      - Tracers
+      - SshCell
